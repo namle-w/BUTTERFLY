@@ -18,8 +18,8 @@ triggered inputs drift away from them under the probe.
 | Step | What happens | Code |
 |---|---|---|
 | Probe | Scale the gain parameters of the largest output-side suffix of probe sites by `α`, keeping the clean-reference cosine neighbourhoods (`K_ovl` neighbours) at least `ω` overlapping. | `select_probe` |
-| Profile | Hook a fraction of the layers; for each, keep the `q` smallest distances from the input's activation to the reference activations. | `Butterfly.profiles` |
-| Score | PCA fitted on the reference profiles; score is the reconstruction residual; threshold is the `1 - ρ` quantile of the reference scores. | `Butterfly.fit`, `Butterfly.score` |
+| Profile | Hook a fraction of the layers; for each, keep the `q` smallest distances from the input's activation to the reference activations. | `BUTTERFLY.profiles` |
+| Score | PCA fitted on the reference profiles; score is the reconstruction residual; threshold is the `1 - ρ` quantile of the reference scores. | `BUTTERFLY.fit`, `BUTTERFLY.score` |
 
 The two files differ only in the probe site (the control that is scaled) and which layers are hooked:
 
@@ -43,11 +43,11 @@ Tested with Python 3.12, PyTorch 2.7, scikit-learn 1.6 and PyOD 2.0. A GPU is op
 
 ```python
 from torch.utils.data import DataLoader
-from butterfly_resnet import Butterfly, evaluate      # or: from butterfly_vit import ...
+from butterfly_resnet import BUTTERFLY, evaluate      # or: from butterfly_vit import ...
 
 # encoder: nn.Module mapping a normalised image batch to embeddings
 # ref_loader / test_loader yield (images, anything) batches
-detector = Butterfly(encoder, device="cuda").fit(ref_loader)   # ~20 clean reference images
+detector = BUTTERFLY(encoder, device="cuda").fit(ref_loader)   # ~20 clean reference images
 
 scores = detector.score(test_loader)      # higher = more suspicious
 flags = detector.predict(test_loader)     # scores > threshold
@@ -55,7 +55,7 @@ flags = detector.predict(test_loader)     # scores > threshold
 metrics = evaluate(detector, clean_loader, poisoned_loader)    # AUC, F1, TPR, FPR
 ```
 
-`Butterfly(..., use_probe=False)` runs the path-only ablation (no encoder perturbation).
+`BUTTERFLY(..., use_probe=False)` runs the path-only ablation (no encoder perturbation).
 
 ### Command line
 

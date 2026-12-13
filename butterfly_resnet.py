@@ -15,7 +15,7 @@ Given only the encoder and a handful of clean reference images, BUTTERFLY
 
 Python API::
 
-    det = Butterfly(encoder, device="cuda").fit(ref_loader)   # ref_loader: ~20 clean images
+    det = BUTTERFLY(encoder, device="cuda").fit(ref_loader)   # ref_loader: ~20 clean images
     scores = det.score(test_loader)                           # higher = more suspicious
     flags = det.predict(test_loader)                          # bool, scores > threshold
 
@@ -157,7 +157,7 @@ def _smallest(dist: torch.Tensor, q: int) -> torch.Tensor:
 # --------------------------------------------------------------------------- #
 # 3. Detector
 # --------------------------------------------------------------------------- #
-class Butterfly:
+class BUTTERFLY:
     """Fit on ~20 clean reference images; score arbitrary inputs.
 
     Args:
@@ -182,7 +182,7 @@ class Butterfly:
         self.sites: List[str] = []
 
     @torch.no_grad()
-    def fit(self, ref_loader: DataLoader, verbose: bool = False) -> "Butterfly":
+    def fit(self, ref_loader: DataLoader, verbose: bool = False) -> "BUTTERFLY":
         if self.use_probe:
             self.encoder, self.sites, _ = select_probe(
                 self.base, ref_loader, self.device, self.alpha, self.omega, self.k_ovl, verbose)
@@ -236,7 +236,7 @@ class Butterfly:
         return self.score(loader) > self.threshold
 
 
-def evaluate(detector: Butterfly, clean_loader: DataLoader, poison_loader: DataLoader) -> Dict[str, float]:
+def evaluate(detector: BUTTERFLY, clean_loader: DataLoader, poison_loader: DataLoader) -> Dict[str, float]:
     """AUC / F1 / TPR / FPR on a balanced mix of clean and triggered inputs."""
     s_clean, s_poison = detector.score(clean_loader), detector.score(poison_loader)
     y = np.r_[np.zeros(len(s_clean)), np.ones(len(s_poison))].astype(int)
@@ -314,7 +314,7 @@ def main():
     device = "cuda" if torch.cuda.is_available() else "cpu"
     loader = lambda d: DataLoader(_ImageDir(d, args.image_size, args.mean, args.std),
                                   batch_size=args.batch_size, shuffle=False)
-    det = Butterfly(_load_resnet18(args.encoder, args.cifar_stem), device, args.alpha, args.omega,
+    det = BUTTERFLY(_load_resnet18(args.encoder, args.cifar_stem), device, args.alpha, args.omega,
                     args.k_ovl, args.ratio, args.q, args.components, args.rho, not args.no_probe)
     det.fit(loader(args.ref_dir), verbose=True)
     print(f"probe: {len(det.sites)} BN layers scaled by {args.alpha}; hooked layers: {len(det.layers)}")
