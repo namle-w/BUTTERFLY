@@ -88,6 +88,8 @@ One fixed setting is used across attacks and datasets.
 | `rho` | tail fraction used for the threshold `ρ` | 0.05 |
 | `ratio` | fraction of layers hooked | 0.2 (ResNet), 0.5 (ViT) |
 
+`omega` was tuned for the reference-set size used in the paper; it may need retuning if that size changes.
+
 ## Using another architecture
 
 The probe needs a *control* that satisfies four admissibility requirements from the paper:
